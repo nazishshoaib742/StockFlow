@@ -1,0 +1,10 @@
+const {Schema,model}=require('mongoose');
+const id=ref=>({type:Schema.Types.ObjectId,ref});
+const make=(n,d)=>model(n,new Schema(d,{timestamps:true}));
+const num={type:Number,required:true,min:0};
+exports.User=make('User',{name:String,email:{type:String,unique:true,lowercase:true},passwordHash:{type:String,select:false},role:{type:String,enum:['admin','manager','staff'],default:'staff'},isActive:{type:Boolean,default:true},lastLogin:Date});
+exports.Supplier=make('Supplier',{name:{type:String,required:true},contactPerson:String,email:String,phone:String,address:String,status:{type:String,default:'active'}});
+const product=new Schema({sku:{type:String,required:true,unique:true},name:{type:String,required:true},category:{type:String,index:true},supplierId:id('Supplier'),unitPrice:num,costPrice:num,stockQuantity:num,reorderLevel:num,unit:{type:String,default:'pcs'},description:String,isDeleted:{type:Boolean,default:false}},{timestamps:true});
+product.index({name:'text'});exports.Product=model('Product',product);
+exports.Order=make('Order',{orderNumber:{type:String,unique:true},type:{type:String,enum:['sale','purchase']},customerOrSupplierName:String,items:[{productId:id('Product'),sku:String,name:String,quantity:Number,unitPrice:Number,subtotal:Number}],totalAmount:Number,status:{type:String,enum:['pending','confirmed','completed','cancelled'],default:'pending'},createdBy:id('User'),notes:String});
+exports.AuditLog=make('AuditLog',{action:String,entityType:String,entityId:Schema.Types.ObjectId,performedBy:id('User'),beforeData:Schema.Types.Mixed,afterData:Schema.Types.Mixed,ipAddress:String});
